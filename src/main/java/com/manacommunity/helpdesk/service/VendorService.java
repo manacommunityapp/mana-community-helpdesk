@@ -45,8 +45,16 @@ public class VendorService {
     }
 
     public VendorScorecardResponse getScorecard(Long vendorId) {
+        return getScorecard(vendorId, null);
+    }
+
+    public VendorScorecardResponse getScorecard(Long vendorId, Long communityId) {
         HelpdeskVendor v = vendorRepository.findById(vendorId)
                 .orElseThrow(() -> new IllegalArgumentException("Vendor not found: " + vendorId));
+        if (communityId != null) {
+            com.manacommunity.helpdesk.security.HelpdeskTenantSupport.verifySameCommunity(
+                    communityId, v.getCommunityId(), "HelpdeskVendor");
+        }
         return VendorScorecardResponse.builder()
                 .vendorId(v.getId())
                 .vendorName(v.getName())
@@ -65,8 +73,20 @@ public class VendorService {
                 .stream().map(this::mapTechnician).collect(Collectors.toList());
     }
 
+    public List<TechnicianResponse> getTechnicians(Long vendorId, Long communityId) {
+        HelpdeskVendor v = vendorRepository.findById(vendorId)
+                .orElseThrow(() -> new IllegalArgumentException("Vendor not found: " + vendorId));
+        com.manacommunity.helpdesk.security.HelpdeskTenantSupport.verifySameCommunity(
+                communityId, v.getCommunityId(), "HelpdeskVendor");
+        return getTechnicians(vendorId);
+    }
+
     @Transactional
     public TechnicianResponse createTechnician(TechnicianRequest req, Long communityId) {
+        HelpdeskVendor v = vendorRepository.findById(req.getVendorId())
+                .orElseThrow(() -> new IllegalArgumentException("Vendor not found: " + req.getVendorId()));
+        com.manacommunity.helpdesk.security.HelpdeskTenantSupport.verifySameCommunity(
+                communityId, v.getCommunityId(), "HelpdeskVendor");
         HelpdeskTechnician tech = HelpdeskTechnician.builder()
                 .vendorId(req.getVendorId())
                 .communityId(communityId)

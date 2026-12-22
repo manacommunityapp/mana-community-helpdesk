@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,6 +42,7 @@ public class TicketController {
     }
 
     @GetMapping("/admin")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','COMMUNITY_ADMIN','STAFF')")
     public ResponseEntity<Page<TicketSummaryResponse>> getAdminTickets(
             @AuthenticationPrincipal UserPrincipal principal,
             @PageableDefault(size = 20) Pageable pageable) {
@@ -49,6 +51,7 @@ public class TicketController {
     }
 
     @GetMapping("/vendor/{vendorId}")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','COMMUNITY_ADMIN','STAFF','VENDOR','TECHNICIAN')")
     public ResponseEntity<Page<TicketSummaryResponse>> getVendorTickets(
             @PathVariable Long vendorId,
             @AuthenticationPrincipal UserPrincipal principal,
@@ -68,6 +71,7 @@ public class TicketController {
     }
 
     @PostMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','COMMUNITY_ADMIN','STAFF','VENDOR','TECHNICIAN')")
     public ResponseEntity<TicketResponse> updateStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateTicketStatusRequest req,
@@ -77,6 +81,7 @@ public class TicketController {
     }
 
     @PostMapping("/{id}/assign")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','COMMUNITY_ADMIN','STAFF')")
     public ResponseEntity<TicketResponse> assignTicket(
             @PathVariable Long id,
             @RequestBody AssignTicketRequest req,
@@ -86,6 +91,7 @@ public class TicketController {
     }
 
     @PostMapping("/{id}/acknowledge")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','COMMUNITY_ADMIN','STAFF','VENDOR','TECHNICIAN')")
     public ResponseEntity<TicketResponse> acknowledgeTicket(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal principal) {
@@ -94,6 +100,7 @@ public class TicketController {
     }
 
     @PostMapping("/{id}/start")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','COMMUNITY_ADMIN','STAFF','VENDOR','TECHNICIAN')")
     public ResponseEntity<TicketResponse> startWork(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal principal) {
@@ -102,6 +109,7 @@ public class TicketController {
     }
 
     @PostMapping("/{id}/resolve")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','COMMUNITY_ADMIN','STAFF','VENDOR','TECHNICIAN')")
     public ResponseEntity<TicketResponse> resolveTicket(
             @PathVariable Long id,
             @Valid @RequestBody ResolveTicketRequest req,

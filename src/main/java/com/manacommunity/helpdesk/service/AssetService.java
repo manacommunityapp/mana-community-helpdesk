@@ -35,6 +35,14 @@ public class AssetService {
         return mapAsset(a);
     }
 
+    public AssetResponse getAssetById(Long id, Long communityId) {
+        HelpdeskAsset a = assetRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Asset not found: " + id));
+        com.manacommunity.helpdesk.security.HelpdeskTenantSupport.verifySameCommunity(
+                communityId, a.getCommunityId(), "Asset");
+        return mapAsset(a);
+    }
+
     @Transactional
     public AssetResponse createAsset(AssetRequest req, Long communityId) {
         HelpdeskAsset asset = HelpdeskAsset.builder()
