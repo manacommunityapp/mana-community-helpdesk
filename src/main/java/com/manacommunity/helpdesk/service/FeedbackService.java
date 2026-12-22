@@ -27,6 +27,8 @@ public class FeedbackService {
     public FeedbackResponse submitFeedback(Long ticketId, FeedbackRequest req, Long userId, Long communityId) {
         HelpdeskTicket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new IllegalArgumentException("Ticket not found: " + ticketId));
+        com.manacommunity.helpdesk.security.HelpdeskTenantSupport.verifySameCommunity(
+                communityId, ticket.getCommunityId(), "Ticket");
 
         if (ticket.getStatus() != TicketStatus.CLOSED && ticket.getStatus() != TicketStatus.RESOLVED
                 && ticket.getStatus() != TicketStatus.RESIDENT_CONFIRMATION) {

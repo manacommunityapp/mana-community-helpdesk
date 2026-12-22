@@ -52,8 +52,17 @@ public class WorkOrderService {
 
     @Transactional
     public WorkOrderResponse completeWorkOrder(Long id, String notes) {
+        return completeWorkOrder(id, notes, null);
+    }
+
+    @Transactional
+    public WorkOrderResponse completeWorkOrder(Long id, String notes, Long communityId) {
         HelpdeskWorkOrder wo = workOrderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Work order not found: " + id));
+        if (communityId != null) {
+            com.manacommunity.helpdesk.security.HelpdeskTenantSupport.verifySameCommunity(
+                    communityId, wo.getCommunityId(), "WorkOrder");
+        }
         wo.setStatus("COMPLETED");
         wo.setCompletedAt(LocalDateTime.now());
         if (notes != null) {
